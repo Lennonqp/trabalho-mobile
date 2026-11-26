@@ -1,0 +1,58 @@
+name: monitora_campo
+description: App de monitoramento ambiental - projetos Muda e PSA
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  provider: ^6.1.2
+
+  http: ^1.2.2
+  connectivity_plus: ^6.1.4
+
+  sqflite_sqlcipher: ^3.1.0
+  flutter_secure_storage: ^9.2.4
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  shared_preferences: ^2.3.2
+
+  geolocator: ^14.0.0
+  image_picker: ^1.1.2
+  permission_handler: ^12.0.0
+
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+
+  fl_chart: ^1.0.0
+
+  share_plus: ^11.0.0
+  url_launcher: ^6.3.0
+
+  uuid: ^4.5.1
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  # fonte junto com o app (para a versão web não depender de baixar)
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
