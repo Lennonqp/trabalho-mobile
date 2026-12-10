@@ -23,7 +23,7 @@ def valid_record(client_id="client-test-1"):
         "id_cliente": client_id,
         "projeto_id": "p1",
         "formulario_id": "f1",
-        "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 90},
+        "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 90, "cercamento": "Bom"},
         "latitude": -22.3975,
         "longitude": -47.5625,
         "precisao_m": 5,
@@ -69,9 +69,9 @@ def test_conflict_contract_and_file_upload_idempotency():
     headers = {"Authorization": f"Bearer {token()}"}
     body = valid_record("client-conflict-1")
     first = client.post("/v1/registros", json=body, headers=headers).json()
-    updated = {**body, "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 81}, "versao_base": 1}
+    updated = {**body, "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 81, "cercamento": "Bom"}, "versao_base": 1}
     assert client.post("/v1/registros", json=updated, headers=headers).status_code == 200
-    stale = {**body, "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 82}, "versao_base": 1}
+    stale = {**body, "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 82, "cercamento": "Bom"}, "versao_base": 1}
     conflict = client.post("/v1/registros", json=stale, headers=headers)
     assert conflict.status_code == 409 and "servidor" in conflict.json()
 
@@ -117,3 +117,34 @@ def test_backup_firebase_recebe_copia_da_coleta(monkeypatch):
     assert resposta.status_code == 200
     assert salvos["client-backup-1"]["id"] == resposta.json()["id"]
     assert "backup_em" in salvos["client-backup-1"]
+
+
+def test_analise_de_agua_registrada_pelo_app_aparece_no_ponto():
+    headers = {"Authorization": f"Bearer {token()}"}
+    antes = client.get("/v1/pontos/pt1/analises", headers=headers).json()
+    assert len(antes) == 3
+    assert antes[0]["resultados"][0]["limite"]["fonte"].startswith("CONAMA")
+    registro = {
+        "id_cliente": "client-analise-1",
+        "projeto_id": "p1",
+        "formulario_id": "analise_agua",
+        "ponto_coleta_id": "pt1",
+        "respostas": {"data_coleta": "2026-12-01", "laboratorio": "Lab X", "pH": 7.3, "Turbidez": "120"},
+        "latitude": None,
+        "longitude": None,
+        "fotos": [],
+        "versao_base": 0,
+    }
+    assert client.post("/v1/registros", json=registro, headers=headers).status_code == 200
+    depois = client.get("/v1/pontos/pt1/analises", headers=headers).json()
+    nova = next(a for a in depois if a["data_coleta"] == "2026-12-01")
+    turbidez = next(r for r in nova["resultados"] if r["parametro"] == "Turbidez")
+    assert turbidez["valor"] == 120 and turbidez["limite"]["maximo"] == 100
+
+
+def test_arquivo_abre_com_token_na_url_e_unidade_de_exemplo():
+    t = token()
+    assert client.get(f"/v1/relatorios/r1/arquivo?token={t}").status_code == 200
+    assert client.get("/v1/relatorios/r1/arquivo").status_code == 401
+    unidades = client.get("/v1/projetos/p1/unidades-modelo", headers={"Authorization": f"Bearer {t}"}).json()
+    assert any(u["nome"] == "UM Sítio Boa Vista" for u in unidades)

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -7,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/formatos.dart';
+import '../config/env.dart';
 import '../data/repositorio.dart';
 import '../models/indicadores.dart';
 import '../models/usuario.dart';
@@ -51,6 +53,12 @@ class _ItemRelatorioState extends State<_ItemRelatorio> {
 
   // Baixa o arquivo autenticado pela API e abre o compartilhamento do Android.
   Future<void> _compartilhar() async {
+    // no navegador não tem pasta para salvar e compartilhar, então abre o arquivo numa aba
+    if (kIsWeb || Env.usarMock) {
+      final api = context.read<Repositorio>().api;
+      await abrirLink(context, api.linkParaNavegador(r.url));
+      return;
+    }
     setState(() => _baixando = true);
     try {
       final bytes = await context.read<Repositorio>().api.baixarArquivo(r.url);

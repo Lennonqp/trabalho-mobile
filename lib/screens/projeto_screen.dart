@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -7,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config/env.dart';
 import '../core/formatos.dart';
 import '../core/tema.dart';
 import '../data/repositorio.dart';
@@ -227,6 +229,12 @@ class ItemPonto extends StatelessWidget {
 
 
 Future<void> _compartilharDocumento(BuildContext context, Documento documento) async {
+  // no navegador não tem pasta para salvar e compartilhar, então abre o arquivo numa aba
+  if (kIsWeb || Env.usarMock) {
+    final api = context.read<Repositorio>().api;
+    await abrirLink(context, api.linkParaNavegador(documento.url));
+    return;
+  }
   try {
     final bytes = await context.read<Repositorio>().api.baixarArquivo(documento.url);
     final pasta = await getTemporaryDirectory();

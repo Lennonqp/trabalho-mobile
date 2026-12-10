@@ -11,4 +11,8 @@ abstract class PlataformaApi {
   Future<String> enviarArquivo(List<int> bytes, String idCliente);
 
   Future<List<int>> baixarArquivo(String url);
+
+  // Endereço para abrir o arquivo direto no navegador (no Chrome não dá para
+  // mandar o token no cabeçalho de um link, então ele vai na própria URL).
+  String linkParaNavegador(String url);
 }

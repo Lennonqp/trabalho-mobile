@@ -413,6 +413,10 @@ class PlataformaApiMock implements PlataformaApi {
     return 'Arquivo demonstrativo do modo mock: $url'.codeUnits;
   }
 
+  // No modo simulado os links já são PDFs públicos de exemplo, então abre direto.
+  @override
+  String linkParaNavegador(String url) => url;
+
   @override
   Future<String> enviarArquivo(List<int> bytes, String idCliente) async {
     await _simularRede(lento: true);

@@ -76,6 +76,14 @@ class PlataformaApiHttp implements PlataformaApi {
   }
 
   @override
+  String linkParaNavegador(String url) {
+    final uri = Uri.parse(url);
+    final destino = uri.hasScheme ? uri : _url(url);
+    if (_token == null) return destino.toString();
+    return destino.replace(queryParameters: {...destino.queryParameters, 'token': _token!}).toString();
+  }
+
+  @override
   Future<List<int>> baixarArquivo(String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null) throw const FalhaServidor('Endereço de arquivo inválido.');

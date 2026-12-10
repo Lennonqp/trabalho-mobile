@@ -5,6 +5,7 @@ import '../core/formatos.dart';
 import '../core/tema.dart';
 import '../data/local/banco_local.dart';
 import '../models/formulario.dart';
+import '../services/auth_service.dart';
 import '../services/conectividade_service.dart';
 import '../services/sync_service.dart';
 import '../widgets/comuns.dart';
@@ -98,6 +99,19 @@ class _FilaScreenState extends State<FilaScreen> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(sync.ultimoProblema!,
                         style: const TextStyle(fontSize: 12, color: Tema.erro)),
+                  ),
+                // Sessão vencida: entra de novo SEM apagar as coletas pendentes
+                if (sync.sessaoExpirada)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        sync.ativar(false);
+                        context.read<AuthService>().sair(apagarDadosLocais: false);
+                      },
+                      icon: const Icon(Icons.login),
+                      label: const Text('Entrar de novo (as coletas continuam salvas)'),
+                    ),
                   ),
               ],
             ),

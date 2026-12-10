@@ -26,11 +26,14 @@ class SyncService extends ChangeNotifier {
   Timer? _timer;
 
   bool _sincronizando = false;
+  bool _sessaoExpirada = false;
   bool _ativo = false;
   DateTime? _ultimaSincronizacao;
   String? _ultimoProblema;
   Map<StatusSync, int> _contagem = {};
 
+  // o token venceu: a fila para até a pessoa entrar de novo
+  bool get sessaoExpirada => _sessaoExpirada;
   bool get sincronizando => _sincronizando;
   DateTime? get ultimaSincronizacao => _ultimaSincronizacao;
   String? get ultimoProblema => _ultimoProblema;
@@ -75,6 +78,7 @@ class SyncService extends ChangeNotifier {
     if (_sincronizando || !_ativo || !_conectividade.online) return;
     _sincronizando = true;
     _ultimoProblema = null;
+    _sessaoExpirada = false;
     notifyListeners();
 
     try {
@@ -144,6 +148,7 @@ class SyncService extends ChangeNotifier {
       r.status = StatusSync.pendente;
       await _banco.salvarRegistro(r);
       _ultimoProblema = e.mensagem;
+      _sessaoExpirada = true;
       return false;
     } on FalhaApp catch (e) {
       r

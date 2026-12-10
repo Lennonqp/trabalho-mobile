@@ -62,45 +62,320 @@ USERS = {
     "empresa@monitora.com": {"id": "u3", "nome": "Águas do Vale S.A.", "email": "empresa@monitora.com", "perfil": "empresa", "projetos": ["p2"], "senha": "123456"},
 }
 PROJECTS = [
-    {"id": "p1", "nome": "Muda Ribeirão Claro", "tipo": "muda", "descricao": "Recomposição de mata ciliar e áreas de preservação permanente.", "municipio": "Rio Claro - SP", "inicio": "2025-03-01", "fim_previsto": "2027-02-28", "nivel_acesso": "aberto", "etapas": [{"id": "e1", "nome": "Diagnóstico das propriedades", "inicio": "2025-03-01", "fim": "2025-06-30", "status": "concluida"}, {"id": "e2", "nome": "Plantio das mudas", "inicio": "2025-11-01", "fim": "2027-02-28", "status": "em_andamento"}], "documentos": [{"id": "d1", "titulo": "Plano de trabalho", "tipo": "pdf", "nivel_acesso": "aberto"}, {"id": "d2", "titulo": "Termos de adesão", "tipo": "pdf", "nivel_acesso": "sigiloso"}]},
-    {"id": "p2", "nome": "PSA Nascentes do Corumbataí", "tipo": "psa", "descricao": "Pagamento por serviços ambientais para proteção de nascentes.", "municipio": "Corumbataí - SP", "inicio": "2024-08-01", "fim_previsto": "2026-12-31", "nivel_acesso": "aberto", "etapas": [{"id": "e3", "nome": "Seleção das propriedades", "inicio": "2024-08-01", "fim": "2024-11-30", "status": "concluida"}, {"id": "e4", "nome": "Monitoramento trimestral", "inicio": "2025-04-01", "fim": "2026-10-31", "status": "em_andamento"}], "documentos": [{"id": "d3", "titulo": "Edital do programa", "tipo": "pdf", "nivel_acesso": "aberto"}, {"id": "d4", "titulo": "Demonstrativo de pagamentos PSA", "tipo": "xlsx", "nivel_acesso": "sigiloso"}]},
+    {"id": "p1", "nome": "Muda Ribeirão Claro", "tipo": "muda", "descricao": "Recomposição de mata ciliar e áreas de preservação permanente.", "municipio": "Rio Claro - SP", "inicio": "2025-03-01", "fim_previsto": "2027-02-28", "nivel_acesso": "aberto", "etapas": [{"id": "e1", "nome": "Diagnóstico das propriedades", "inicio": "2025-03-01", "fim": "2025-06-30", "status": "concluida"}, {"id": "e2", "nome": "Isolamento e cercamento", "inicio": "2025-07-01", "fim": "2025-10-31", "status": "concluida"}, {"id": "e3", "nome": "Plantio das mudas", "inicio": "2025-11-01", "fim": "2026-03-31", "status": "concluida"}, {"id": "e4", "nome": "Manutenção e replantio", "inicio": "2026-04-01", "fim": "2026-12-31", "status": "em_andamento"}, {"id": "e5", "nome": "Monitoramento final", "inicio": "2027-01-01", "fim": "2027-02-28", "status": "pendente"}], "documentos": [{"id": "d1", "titulo": "Plano de trabalho", "tipo": "pdf", "nivel_acesso": "aberto"}, {"id": "d2", "titulo": "Termos de adesão", "tipo": "pdf", "nivel_acesso": "sigiloso"}]},
+    {"id": "p2", "nome": "PSA Nascentes do Corumbataí", "tipo": "psa", "descricao": "Pagamento por serviços ambientais para proteção de nascentes.", "municipio": "Corumbataí - SP", "inicio": "2024-08-01", "fim_previsto": "2026-12-31", "nivel_acesso": "aberto", "etapas": [{"id": "e6", "nome": "Seleção das propriedades", "inicio": "2024-08-01", "fim": "2024-11-30", "status": "concluida"}, {"id": "e7", "nome": "Assinatura dos contratos", "inicio": "2024-12-01", "fim": "2025-03-31", "status": "concluida"}, {"id": "e8", "nome": "Monitoramento trimestral", "inicio": "2025-04-01", "fim": "2026-10-31", "status": "em_andamento"}, {"id": "e9", "nome": "Avaliação de resultados", "inicio": "2026-11-01", "fim": "2026-12-31", "status": "pendente"}], "documentos": [{"id": "d3", "titulo": "Edital do programa", "tipo": "pdf", "nivel_acesso": "aberto"}, {"id": "d4", "titulo": "Demonstrativo de pagamentos PSA", "tipo": "xlsx", "nivel_acesso": "sigiloso"}]},
 ]
-PROPS = [
-    {"id": "pr1", "projeto_id": "p1", "nome": "Sítio Boa Vista", "proprietario": "José Almeida", "latitude": -22.3985, "longitude": -47.5612, "area_ha": 24.5, "nivel_acesso": "aberto"},
-    {"id": "pr2", "projeto_id": "p2", "nome": "Chácara Recanto", "proprietario": "Antônio Lima", "latitude": -22.221, "longitude": -47.625, "area_ha": 12.3, "nivel_acesso": "aberto"},
-    {"id": "pr3", "projeto_id": "p2", "nome": "Sítio São Pedro", "proprietario": "Família Prado", "latitude": -22.235, "longitude": -47.609, "area_ha": 41.8, "nivel_acesso": "sigiloso"},
-]
-AREAS = [
-    {"id": "a1", "propriedade_id": "pr1", "nome": "APP do ribeirão", "tipo": "Recomposição", "contorno": [[-22.397, -47.563], [-22.3972, -47.5595], [-22.3995, -47.5592]]},
-    {"id": "a2", "propriedade_id": "pr2", "nome": "Nascente principal", "tipo": "Proteção de nascente", "contorno": [[-22.22, -47.626], [-22.2201, -47.624], [-22.2219, -47.6239]]},
-]
-POINTS = [
-    {"id": "pt1", "projeto_id": "p1", "propriedade_id": "pr1", "codigo": "RC-01", "descricao": "Ribeirão, montante da APP", "latitude": -22.3975, "longitude": -47.5625, "tipo": "agua"},
-    {"id": "pt2", "projeto_id": "p2", "propriedade_id": "pr2", "codigo": "PSA-01", "descricao": "Nascente principal", "latitude": -22.221, "longitude": -47.625, "tipo": "agua"},
-]
-LAYERS = {
-    "p1": [{"id": "camada-p1-app", "nome": "Croqui da APP em recomposição", "tipo": "poligonos", "nivel_acesso": "aberto", "poligonos": [[[-22.397, -47.563], [-22.3972, -47.5595], [-22.3995, -47.5592], [-22.397, -47.563]]]}],
-    "p2": [{"id": "camada-p2-nascente", "nome": "Área de proteção da nascente", "tipo": "poligonos", "nivel_acesso": "aberto", "poligonos": [[[-22.22, -47.626], [-22.2201, -47.624], [-22.2219, -47.6239], [-22.22, -47.626]]]}, {"id": "camada-p2-sigilosa", "nome": "Croqui de propriedade contratada", "tipo": "poligonos", "nivel_acesso": "sigiloso", "poligonos": [[[-22.234, -47.61], [-22.235, -47.608], [-22.237, -47.609], [-22.234, -47.61]]]}],
-}
-FORMS = [
-    {"id": "f1", "titulo": "Vistoria de recomposição florestal", "descricao": "Acompanhamento das áreas plantadas.", "projetos": ["p1"], "exige_gps": True, "minimo_fotos": 1, "versao": 1, "campos": [{"chave": "data_vistoria", "rotulo": "Data da vistoria", "tipo": "data", "obrigatorio": True}, {"chave": "sobrevivencia", "rotulo": "Taxa de sobrevivência", "tipo": "numero", "obrigatorio": True, "minimo": 0, "maximo": 100, "unidade": "%"}, {"chave": "observacoes", "rotulo": "Observações", "tipo": "texto_longo"}]},
-    {"id": "f2", "titulo": "Monitoramento de nascente", "descricao": "Visita às nascentes contratadas.", "projetos": ["p2"], "exige_gps": True, "minimo_fotos": 1, "versao": 1, "campos": [{"chave": "vazao", "rotulo": "Vazão estimada", "tipo": "numero", "unidade": "L/s", "minimo": 0, "obrigatorio": True}, {"chave": "cercada", "rotulo": "Nascente cercada?", "tipo": "sim_nao", "obrigatorio": True}]},
-    {"id": "f3", "titulo": "Coleta de amostra de água", "descricao": "Registro da coleta enviada ao laboratório.", "projetos": ["p1", "p2"], "exige_gps": True, "minimo_fotos": 0, "versao": 1, "campos": [{"chave": "frasco", "rotulo": "Código do frasco", "tipo": "texto", "obrigatorio": True}, {"chave": "temperatura", "rotulo": "Temperatura da água", "tipo": "numero", "unidade": "°C", "minimo": -5, "maximo": 60}, {"chave": "observacoes", "rotulo": "Observações", "tipo": "texto_longo"}]},
-]
-INDICATORS = {
-    "p1": {"resumo": {"planejadas": 48, "realizadas": 37, "pendentes": 11}, "indicadores": [{"id": "i1", "projeto_id": "p1", "nome": "Mudas plantadas", "valor": 12450, "meta": 20000, "unidade": "mudas", "serie": [{"rotulo": "Nov", "valor": 2100}, {"rotulo": "Dez", "valor": 5300}, {"rotulo": "Jan", "valor": 8200}, {"rotulo": "Fev", "valor": 10900}, {"rotulo": "Mar", "valor": 12450}]}, {"id": "i2", "projeto_id": "p1", "nome": "Área em recomposição", "valor": 38.5, "meta": 50, "unidade": "ha", "serie": []}]},
-    "p2": {"resumo": {"planejadas": 32, "realizadas": 27, "pendentes": 5}, "indicadores": [{"id": "i3", "projeto_id": "p2", "nome": "Nascentes protegidas", "valor": 14, "meta": 20, "unidade": "nascentes", "serie": [{"rotulo": "T1", "valor": 6}, {"rotulo": "T2", "valor": 9}, {"rotulo": "T3", "valor": 12}, {"rotulo": "T4", "valor": 14}]}]},
-}
+PROPS = [{'id': 'pr1',
+  'projeto_id': 'p1',
+  'nome': 'Sítio Boa Vista',
+  'proprietario': 'José Almeida',
+  'latitude': -22.3985,
+  'longitude': -47.5612,
+  'area_ha': 24.5,
+  'nivel_acesso': 'aberto'},
+ {'id': 'pr2',
+  'projeto_id': 'p1',
+  'nome': 'Fazenda Santa Rita',
+  'proprietario': 'Maria Oliveira',
+  'latitude': -22.412,
+  'longitude': -47.548,
+  'area_ha': 86.0,
+  'nivel_acesso': 'aberto'},
+ {'id': 'pr3',
+  'projeto_id': 'p2',
+  'nome': 'Chácara Recanto',
+  'proprietario': 'Antônio Lima',
+  'latitude': -22.221,
+  'longitude': -47.625,
+  'area_ha': 12.3,
+  'nivel_acesso': 'aberto'},
+ {'id': 'pr4',
+  'projeto_id': 'p2',
+  'nome': 'Sítio São Pedro',
+  'proprietario': 'Família Prado',
+  'latitude': -22.235,
+  'longitude': -47.609,
+  'area_ha': 41.8,
+  'nivel_acesso': 'sigiloso'}]
+AREAS = [{'id': 'a1',
+  'propriedade_id': 'pr1',
+  'nome': 'APP do ribeirão',
+  'tipo': 'Recomposição',
+  'contorno': [[-22.397, -47.563], [-22.3972, -47.5595], [-22.3995, -47.5592], [-22.3993, -47.5628]]},
+ {'id': 'a2',
+  'propriedade_id': 'pr2',
+  'nome': 'Faixa ciliar norte',
+  'tipo': 'Recomposição',
+  'contorno': [[-22.41, -47.55], [-22.4102, -47.546], [-22.4125, -47.5458], [-22.4123, -47.5498]]},
+ {'id': 'a3',
+  'propriedade_id': 'pr3',
+  'nome': 'Nascente principal',
+  'tipo': 'Proteção de nascente',
+  'contorno': [[-22.22, -47.6262], [-22.2201, -47.624], [-22.2219, -47.6239], [-22.2218, -47.6261]]},
+ {'id': 'a4',
+  'propriedade_id': 'pr4',
+  'nome': 'Nascente do brejo',
+  'tipo': 'Proteção de nascente',
+  'contorno': [[-22.234, -47.6105], [-22.2341, -47.6078], [-22.2362, -47.6077], [-22.2361, -47.6104]]}]
+POINTS = [{'id': 'pt1',
+  'projeto_id': 'p1',
+  'propriedade_id': 'pr1',
+  'codigo': 'RC-01',
+  'descricao': 'Ribeirão, montante da APP',
+  'latitude': -22.3975,
+  'longitude': -47.5625,
+  'tipo': 'agua'},
+ {'id': 'pt2',
+  'projeto_id': 'p1',
+  'propriedade_id': 'pr2',
+  'codigo': 'RC-02',
+  'descricao': 'Ribeirão, jusante da fazenda',
+  'latitude': -22.4118,
+  'longitude': -47.5465,
+  'tipo': 'agua'},
+ {'id': 'pt3',
+  'projeto_id': 'p1',
+  'propriedade_id': 'pr1',
+  'codigo': 'RC-V1',
+  'descricao': 'Parcela de plantio 1',
+  'latitude': -22.3988,
+  'longitude': -47.5605,
+  'tipo': 'vegetacao'},
+ {'id': 'pt4',
+  'projeto_id': 'p2',
+  'propriedade_id': 'pr3',
+  'codigo': 'NC-01',
+  'descricao': "Olho d'água da nascente principal",
+  'latitude': -22.2209,
+  'longitude': -47.6251,
+  'tipo': 'agua'},
+ {'id': 'pt5',
+  'projeto_id': 'p2',
+  'propriedade_id': 'pr4',
+  'codigo': 'NC-02',
+  'descricao': 'Nascente do brejo',
+  'latitude': -22.2352,
+  'longitude': -47.6092,
+  'tipo': 'agua'}]
+LAYERS = {'p1': [{'id': 'c1',
+         'nome': 'Limite da microbacia',
+         'tipo': 'poligonos',
+         'nivel_acesso': 'aberto',
+         'poligonos': [[[-22.39, -47.575], [-22.39, -47.54], [-22.42, -47.538], [-22.422, -47.572]]]}],
+ 'p2': [{'id': 'c2',
+         'nome': 'Bacia de contribuição',
+         'tipo': 'poligonos',
+         'nivel_acesso': 'aberto',
+         'poligonos': [[[-22.212, -47.64], [-22.21, -47.598], [-22.245, -47.596], [-22.246, -47.638]]]},
+        {'id': 'c3',
+         'nome': 'Croqui das propriedades contratadas',
+         'tipo': 'poligonos',
+         'nivel_acesso': 'sigiloso',
+         'poligonos': [[[-22.218, -47.63], [-22.218, -47.62], [-22.225, -47.62], [-22.225, -47.63]],
+                       [[-22.231, -47.614], [-22.231, -47.604], [-22.239, -47.604], [-22.239, -47.614]]]}]}
+FORMS = [{'id': 'f1',
+  'titulo': 'Vistoria de recomposição florestal',
+  'descricao': 'Acompanhamento das áreas plantadas.',
+  'projetos': ['p1'],
+  'exige_gps': True,
+  'minimo_fotos': 1,
+  'versao': 3,
+  'campos': [{'chave': 'data_vistoria', 'rotulo': 'Data da vistoria', 'tipo': 'data', 'obrigatorio': True},
+             {'chave': 'mudas_plantadas', 'rotulo': 'Mudas plantadas na parcela', 'tipo': 'inteiro', 'minimo': 0},
+             {'chave': 'sobrevivencia',
+              'rotulo': 'Taxa de sobrevivência',
+              'tipo': 'numero',
+              'obrigatorio': True,
+              'minimo': 0,
+              'maximo': 100,
+              'unidade': '%'},
+             {'chave': 'formigas', 'rotulo': 'Presença de formigas cortadeiras?', 'tipo': 'sim_nao'},
+             {'chave': 'cercamento',
+              'rotulo': 'Estado do cercamento',
+              'tipo': 'selecao',
+              'obrigatorio': True,
+              'opcoes': ['Bom', 'Regular', 'Ruim', 'Inexistente']},
+             {'chave': 'invasoras',
+              'rotulo': 'Espécies invasoras observadas',
+              'tipo': 'multipla',
+              'opcoes': ['Braquiária', 'Leucena', 'Capim-colonião', 'Nenhuma']},
+             {'chave': 'observacoes', 'rotulo': 'Observações', 'tipo': 'texto_longo'}]},
+ {'id': 'f2',
+  'titulo': 'Monitoramento de nascente',
+  'descricao': 'Visita trimestral às nascentes contratadas.',
+  'projetos': ['p2'],
+  'exige_gps': True,
+  'minimo_fotos': 1,
+  'versao': 2,
+  'campos': [{'chave': 'vazao', 'rotulo': 'Vazão estimada', 'tipo': 'numero', 'unidade': 'L/s', 'minimo': 0, 'obrigatorio': True},
+             {'chave': 'cor_agua', 'rotulo': 'Aspecto da água', 'tipo': 'selecao', 'opcoes': ['Límpida', 'Levemente turva', 'Turva']},
+             {'chave': 'cercada', 'rotulo': 'Nascente cercada?', 'tipo': 'sim_nao', 'obrigatorio': True},
+             {'chave': 'acesso_gado', 'rotulo': 'Sinais de acesso de gado?', 'tipo': 'sim_nao'},
+             {'chave': 'observacoes', 'rotulo': 'Observações', 'tipo': 'texto_longo'}]},
+ {'id': 'f3',
+  'titulo': 'Coleta de amostra de água',
+  'descricao': 'Registro da coleta que vai para o laboratório.',
+  'projetos': ['p1', 'p2'],
+  'exige_gps': True,
+  'minimo_fotos': 0,
+  'versao': 1,
+  'campos': [{'chave': 'frasco', 'rotulo': 'Código do frasco', 'tipo': 'texto', 'obrigatorio': True},
+             {'chave': 'temperatura', 'rotulo': 'Temperatura da água', 'tipo': 'numero', 'unidade': '°C', 'minimo': -5, 'maximo': 60},
+             {'chave': 'tempo', 'rotulo': 'Condição do tempo', 'tipo': 'selecao', 'opcoes': ['Sol', 'Nublado', 'Chuva nas últimas 24h']},
+             {'chave': 'observacoes', 'rotulo': 'Observações', 'tipo': 'texto_longo'}]}]
+INDICATORS = {'p1': {'resumo': {'planejadas': 48, 'realizadas': 37, 'pendentes': 11},
+        'indicadores': [{'id': 'i1',
+                         'projeto_id': 'p1',
+                         'nome': 'Mudas plantadas',
+                         'valor': 12450,
+                         'meta': 20000,
+                         'unidade': 'mudas',
+                         'serie': [{'rotulo': 'Nov', 'valor': 2100},
+                                   {'rotulo': 'Dez', 'valor': 5300},
+                                   {'rotulo': 'Jan', 'valor': 8200},
+                                   {'rotulo': 'Fev', 'valor': 10900},
+                                   {'rotulo': 'Mar', 'valor': 12450}]},
+                        {'id': 'i2',
+                         'projeto_id': 'p1',
+                         'nome': 'Área em recomposição',
+                         'valor': 38.5,
+                         'meta': 50,
+                         'unidade': 'ha',
+                         'serie': [{'rotulo': 'Nov', 'valor': 8},
+                                   {'rotulo': 'Dez', 'valor': 17},
+                                   {'rotulo': 'Jan', 'valor': 26},
+                                   {'rotulo': 'Fev', 'valor': 33},
+                                   {'rotulo': 'Mar', 'valor': 38.5}]},
+                        {'id': 'i3',
+                         'projeto_id': 'p1',
+                         'nome': 'Sobrevivência média das mudas',
+                         'valor': 87,
+                         'meta': 85,
+                         'unidade': '%',
+                         'serie': [{'rotulo': 'Mai', 'valor': 92}, {'rotulo': 'Jul', 'valor': 89}, {'rotulo': 'Set', 'valor': 87}]}]},
+ 'p2': {'resumo': {'planejadas': 32, 'realizadas': 27, 'pendentes': 5},
+        'indicadores': [{'id': 'i4',
+                         'projeto_id': 'p2',
+                         'nome': 'Nascentes protegidas',
+                         'valor': 14,
+                         'meta': 20,
+                         'unidade': 'nascentes',
+                         'serie': [{'rotulo': 'T1', 'valor': 6},
+                                   {'rotulo': 'T2', 'valor': 9},
+                                   {'rotulo': 'T3', 'valor': 12},
+                                   {'rotulo': 'T4', 'valor': 14}]},
+                        {'id': 'i5',
+                         'projeto_id': 'p2',
+                         'nome': 'Propriedades com contrato',
+                         'valor': 9,
+                         'meta': 12,
+                         'unidade': 'propriedades',
+                         'serie': []},
+                        {'id': 'i6',
+                         'projeto_id': 'p2',
+                         'nome': 'Área conservada',
+                         'valor': 112,
+                         'meta': 150,
+                         'unidade': 'ha',
+                         'serie': [{'rotulo': 'T1', 'valor': 60},
+                                   {'rotulo': 'T2', 'valor': 81},
+                                   {'rotulo': 'T3', 'valor': 97},
+                                   {'rotulo': 'T4', 'valor': 112}]}]}}
 REPORTS = [
     {"id": "r1", "projeto_id": "p1", "titulo": "Relatório trimestral - Muda", "formato": "pdf", "gerado_em": "2026-10-05", "nivel_acesso": "aberto"},
     {"id": "r2", "projeto_id": "p1", "titulo": "Planilha de vistorias - Muda", "formato": "xlsx", "gerado_em": "2026-10-05", "nivel_acesso": "aberto"},
     {"id": "r3", "projeto_id": "p2", "titulo": "Relatório de qualidade da água", "formato": "pdf", "gerado_em": "2026-10-10", "nivel_acesso": "aberto"},
     {"id": "r4", "projeto_id": "p2", "titulo": "Demonstrativo de pagamentos PSA", "formato": "xlsx", "gerado_em": "2026-10-10", "nivel_acesso": "sigiloso"},
 ]
-ANALYSES = [
-    {"id": "an1", "ponto_coleta_id": "pt1", "data_coleta": "2026-08-18", "laboratorio": "Laboratório Ambiental", "resultados": [{"parametro": "pH", "valor": 7.0, "unidade": "", "limite": {"minimo": 6.0, "maximo": 9.0, "fonte": "Referência demonstrativa; validar com responsável técnico"}}, {"parametro": "Turbidez", "valor": 38, "unidade": "UNT", "limite": {"maximo": 100, "fonte": "Referência demonstrativa; validar com responsável técnico"}}]},
-    {"id": "an2", "ponto_coleta_id": "pt2", "data_coleta": "2026-08-18", "laboratorio": "Laboratório Ambiental", "resultados": [{"parametro": "pH", "valor": 6.8, "unidade": "", "limite": {"minimo": 6.0, "maximo": 9.0, "fonte": "Referência demonstrativa; validar com responsável técnico"}}, {"parametro": "Turbidez", "valor": 42, "unidade": "UNT", "limite": {"maximo": 100, "fonte": "Referência demonstrativa; validar com responsável técnico"}}]},
-]
+# Limites de referência (CONAMA 357/2005, classe 2). O app não guarda nenhum
+# limite: ele só mostra o que a API manda junto com cada resultado.
+LIMITES = {'pH': {'minimo': 6.0, 'maximo': 9.0, 'unidade': ''},
+ 'Oxigênio dissolvido': {'minimo': 5.0, 'maximo': None, 'unidade': 'mg/L'},
+ 'Turbidez': {'minimo': None, 'maximo': 100.0, 'unidade': 'UNT'},
+ 'DBO': {'minimo': None, 'maximo': 5.0, 'unidade': 'mg/L'},
+ 'Coliformes termotolerantes': {'minimo': None, 'maximo': 1000.0, 'unidade': 'NMP/100mL'},
+ 'Nitrato': {'minimo': None, 'maximo': 10.0, 'unidade': 'mg/L'}}
+FONTE_LIMITES = "CONAMA 357/2005 - Classe 2"
+
+
+def resultado_com_limite(parametro: str, valor: Any) -> dict[str, Any]:
+    limite = LIMITES.get(parametro)
+    item: dict[str, Any] = {"parametro": parametro, "valor": valor, "unidade": limite["unidade"] if limite else ""}
+    if limite:
+        item["limite"] = {"parametro": parametro, "minimo": limite["minimo"], "maximo": limite["maximo"], "fonte": FONTE_LIMITES}
+    return item
+
+
+ANALYSES = [{'id': 'an1',
+  'ponto_coleta_id': 'pt1',
+  'data_coleta': '2026-02-10',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 6.8},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 6.2},
+                 {'parametro': 'Turbidez', 'valor': 45},
+                 {'parametro': 'DBO', 'valor': 3.1},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 820},
+                 {'parametro': 'Nitrato', 'valor': 2.4}]},
+ {'id': 'an2',
+  'ponto_coleta_id': 'pt1',
+  'data_coleta': '2026-05-12',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 7.1},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 5.8},
+                 {'parametro': 'Turbidez', 'valor': 112},
+                 {'parametro': 'DBO', 'valor': 4.2},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 1350},
+                 {'parametro': 'Nitrato', 'valor': 3.0}]},
+ {'id': 'an3',
+  'ponto_coleta_id': 'pt1',
+  'data_coleta': '2026-08-18',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 7.0},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 6.5},
+                 {'parametro': 'Turbidez', 'valor': 38},
+                 {'parametro': 'DBO', 'valor': 2.7},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 640},
+                 {'parametro': 'Nitrato', 'valor': 2.1}]},
+ {'id': 'an4',
+  'ponto_coleta_id': 'pt2',
+  'data_coleta': '2026-05-12',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 6.4},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 4.6},
+                 {'parametro': 'Turbidez', 'valor': 88},
+                 {'parametro': 'DBO', 'valor': 5.6},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 980},
+                 {'parametro': 'Nitrato', 'valor': 4.8}]},
+ {'id': 'an5',
+  'ponto_coleta_id': 'pt4',
+  'data_coleta': '2026-04-03',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 6.6},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 7.4},
+                 {'parametro': 'Turbidez', 'valor': 6},
+                 {'parametro': 'DBO', 'valor': 1.2},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 120},
+                 {'parametro': 'Nitrato', 'valor': 0.9}]},
+ {'id': 'an6',
+  'ponto_coleta_id': 'pt4',
+  'data_coleta': '2026-09-22',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 6.7},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 7.1},
+                 {'parametro': 'Turbidez', 'valor': 9},
+                 {'parametro': 'DBO', 'valor': 1.5},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 210},
+                 {'parametro': 'Nitrato', 'valor': 1.1}]},
+ {'id': 'an7',
+  'ponto_coleta_id': 'pt5',
+  'data_coleta': '2026-09-22',
+  'laboratorio': 'Laboratório de Saneamento Regional',
+  'resultados': [{'parametro': 'pH', 'valor': 5.7},
+                 {'parametro': 'Oxigênio dissolvido', 'valor': 6.0},
+                 {'parametro': 'Turbidez', 'valor': 15},
+                 {'parametro': 'DBO', 'valor': 2.0},
+                 {'parametro': 'Coliformes termotolerantes', 'valor': 300},
+                 {'parametro': 'Nitrato', 'valor': 1.4}]}]
 
 
 def cliente_firebase():
@@ -140,6 +415,18 @@ def backup_registro(id_cliente: str, registro: dict[str, Any]) -> None:
         print(f"[backup] Falha ao copiar a coleta {id_cliente}: {erro}")
 
 
+def semear_unidade_exemplo(c: sqlite3.Connection) -> None:
+    """Cria a unidade modelo de exemplo na primeira vez que o banco é usado."""
+    if not c.execute("SELECT 1 FROM unidades LIMIT 1").fetchone():
+        exemplo = {
+            "id": "um1", "projeto_id": "p1", "propriedade_id": "pr1", "nome": "UM Sítio Boa Vista",
+            "praticas": ["Terraceamento", "Plantio em nível", "Cobertura morta"],
+            "acompanhamentos": [{"data": "2026-06-15", "observacao": "Terraços em bom estado depois das chuvas.", "autor": "Rafael Souza"}],
+            "indicadores": {"Perda de solo estimada (t/ha/ano)": 4.2, "Cobertura do solo (%)": 78},
+        }
+        c.execute("INSERT INTO unidades VALUES (?,?,?)", ("um1", "p1", json.dumps(exemplo, ensure_ascii=False)))
+
+
 @contextmanager
 def db():
     """Abre uma conexão por operação, confirma transações e sempre a fecha."""
@@ -166,6 +453,7 @@ def db():
                 id TEXT PRIMARY KEY, projeto_id TEXT NOT NULL, payload TEXT NOT NULL
             );
         """)
+        semear_unidade_exemplo(connection)
         yield connection
         connection.commit()
     except Exception:
@@ -190,6 +478,17 @@ def current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -
     if not user:
         raise HTTPException(401, "Usuário inválido")
     return user
+
+
+def usuario_do_arquivo(
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer), token: str | None = None
+) -> dict[str, Any]:
+    """Para os arquivos aceita o token no cabeçalho ou em ?token= (abrir pelo navegador)."""
+    if creds:
+        return current_user(creds)
+    if token:
+        return current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token))
+    raise HTTPException(401, "Token ausente")
 
 
 def project_allowed(user: dict[str, Any], project_id: str | None) -> None:
@@ -248,7 +547,7 @@ def login(body: dict[str, Any]):
     user = USERS.get(str(body.get("email", "")).strip().lower())
     if not user or body.get("senha") != user["senha"]:
         raise HTTPException(401, "E-mail ou senha inválidos")
-    token = jwt.encode({"sub": user["id"], "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=12)}, SECRET, algorithm="HS256")
+    token = jwt.encode({"sub": user["id"], "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=int(os.getenv("TOKEN_HORAS", "168")))}, SECRET, algorithm="HS256")
     return {"token": token, "usuario": {k: v for k, v in user.items() if k != "senha"}}
 
 
@@ -311,7 +610,35 @@ def analyses(pointid: str, user=Depends(current_user)):
     project_allowed(user, point["projeto_id"])
     if not property_visible(user, point["propriedade_id"]):
         raise HTTPException(404, "Ponto não encontrado")
-    return [a for a in ANALYSES if a["ponto_coleta_id"] == pointid]
+    exemplos = [
+        {**a, "resultados": [resultado_com_limite(r["parametro"], r["valor"]) for r in a["resultados"]]}
+        for a in ANALYSES if a["ponto_coleta_id"] == pointid
+    ]
+    return exemplos + analises_registradas(pointid)
+
+
+def analises_registradas(pointid: str) -> list[dict[str, Any]]:
+    """Análises lançadas pelo app ficam salvas como registros com formulario_id = analise_agua."""
+    with db() as c:
+        linhas = c.execute("SELECT payload FROM registros").fetchall()
+    saida = []
+    for linha in linhas:
+        reg = json.loads(linha["payload"])
+        if reg.get("formulario_id") != FORM_ANALISE or reg.get("ponto_coleta_id") != pointid:
+            continue
+        respostas = reg.get("respostas") or {}
+        resultados = []
+        for parametro, valor in respostas.items():
+            if parametro in LIMITES and valor not in (None, ""):
+                resultados.append(resultado_com_limite(parametro, float(str(valor).replace(",", "."))))
+        saida.append({
+            "id": reg["id"],
+            "ponto_coleta_id": pointid,
+            "data_coleta": respostas.get("data_coleta") or str(reg.get("coletado_em", ""))[:10],
+            "laboratorio": respostas.get("laboratorio") or "",
+            "resultados": resultados,
+        })
+    return saida
 
 
 @app.get("/v1/projetos/{pid}/indicadores")
@@ -406,7 +733,7 @@ async def upload(request: Request, arquivo: UploadFile = File(...), key: str | N
 
 
 @app.get("/v1/arquivos/{name}")
-def get_file(name: str, user=Depends(current_user)):
+def get_file(name: str, user=Depends(usuario_do_arquivo)):
     if user["perfil"] == "empresa":
         raise HTTPException(403, "Perfil sem permissão para acessar arquivos de coleta")
     if not re.fullmatch(r"[a-f0-9]{32}\.(jpg|jpeg|png|webp)", name):
@@ -417,9 +744,35 @@ def get_file(name: str, user=Depends(current_user)):
     return FileResponse(path)
 
 
+FORM_ANALISE = "analise_agua"
+
+
+def validar_analise(body: dict[str, Any]) -> None:
+    """Resultado de análise de água lançado pelo app (laudo do laboratório)."""
+    point = next((p for p in POINTS if p["id"] == body.get("ponto_coleta_id") and p["projeto_id"] == body.get("projeto_id")), None)
+    if not point or point["tipo"] != "agua":
+        raise HTTPException(422, "A análise precisa de um ponto de coleta de água do projeto")
+    respostas = body.get("respostas") or {}
+    if not respostas.get("data_coleta"):
+        raise HTTPException(422, "Campo obrigatório: Data da coleta da amostra")
+    for parametro in LIMITES:
+        valor = respostas.get(parametro)
+        if valor in (None, ""):
+            continue
+        try:
+            numero = float(str(valor).replace(",", "."))
+        except ValueError:
+            raise HTTPException(422, f"Valor numérico inválido: {parametro}")
+        if numero < 0:
+            raise HTTPException(422, f"Valor abaixo do mínimo: {parametro}")
+
+
 def validate_record(body: dict[str, Any], user: dict[str, Any]) -> None:
     pid = body.get("projeto_id")
     project_allowed(user, pid)
+    if body.get("formulario_id") == FORM_ANALISE:
+        validar_analise(body)
+        return
     form = next((f for f in FORMS if f["id"] == body.get("formulario_id")), None)
     if not form or pid not in form["projetos"]:
         raise HTTPException(422, "Formulário não pertence ao projeto informado")
@@ -553,7 +906,7 @@ def xlsx_bytes(title: str, rows: list[list[str]]) -> bytes:
 
 
 @app.get("/v1/relatorios/{report_id}/arquivo")
-def report_file(report_id: str, user=Depends(current_user)):
+def report_file(report_id: str, user=Depends(usuario_do_arquivo)):
     report = next((r for r in REPORTS if r["id"] == report_id), None)
     if not report:
         raise HTTPException(404, "Relatório não encontrado")
@@ -569,7 +922,7 @@ def report_file(report_id: str, user=Depends(current_user)):
 
 
 @app.get("/v1/documentos/{document_id}/arquivo")
-def document_file(document_id: str, user=Depends(current_user)):
+def document_file(document_id: str, user=Depends(usuario_do_arquivo)):
     document = next((d for p in PROJECTS for d in p["documentos"] if d["id"] == document_id), None)
     if not document or not visible(user, document):
         raise HTTPException(404, "Documento não encontrado")
