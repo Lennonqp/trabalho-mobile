@@ -1,12 +1,12 @@
-// Configurações do app. Como não temos o backend ainda, deixei a API falsa (mock)
-// ligada por padrão. Para usar a API de verdade é só passar USAR_MOCK=false.
+// Configurações do app. O backend REST é o padrão; use USAR_MOCK=true apenas
+// para demonstrações isoladas sem servidor.
 class Env {
   static const bool usarMock =
-      bool.fromEnvironment('USAR_MOCK', defaultValue: true);
+      bool.fromEnvironment('USAR_MOCK', defaultValue: false);
 
   static const String apiUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'https://api.plataforma-ambiental.exemplo/v1',
+    defaultValue: 'http://10.0.2.2:8000/v1',
   );
 
   static const Duration timeout = Duration(seconds: 20);

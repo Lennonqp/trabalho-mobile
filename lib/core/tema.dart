@@ -11,7 +11,6 @@ class Tema {
     final esquema = ColorScheme.fromSeed(seedColor: verde);
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'Roboto',
       colorScheme: esquema,
       appBarTheme: AppBarTheme(
         backgroundColor: esquema.primary,

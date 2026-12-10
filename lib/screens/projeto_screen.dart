@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -161,7 +166,7 @@ class _AbaResumo extends StatelessWidget {
                           child: SeloSigiloso())
                       : Text(d.tipoArquivo.toUpperCase()),
                   trailing: const Icon(Icons.open_in_new, size: 18),
-                  onTap: () => abrirLink(context, d.url),
+                  onTap: () => _compartilharDocumento(context, d),
                 )),
           ],
         );
@@ -217,6 +222,23 @@ class ItemPonto extends StatelessWidget {
         MaterialPageRoute(builder: (_) => PontoScreen(ponto: ponto)),
       ),
     );
+  }
+}
+
+
+Future<void> _compartilharDocumento(BuildContext context, Documento documento) async {
+  try {
+    final bytes = await context.read<Repositorio>().api.baixarArquivo(documento.url);
+    final pasta = await getTemporaryDirectory();
+    final extensao = documento.tipoArquivo.toLowerCase() == 'xlsx' ? 'xlsx' : 'pdf';
+    final nomeSeguro = documento.titulo.replaceAll(RegExp(r'[^\w\- ]'), '').trim();
+    final arquivo = File(p.join(pasta.path, '${nomeSeguro.isEmpty ? 'documento' : nomeSeguro}.$extensao'));
+    await arquivo.writeAsBytes(bytes, flush: true);
+    await Share.shareXFiles([XFile(arquivo.path)], subject: documento.titulo);
+  } catch (e) {
+    if (context.mounted) {
+      mostrarMensagem(context, 'Não foi possível baixar o documento: $e', erro: true);
+    }
   }
 }
 

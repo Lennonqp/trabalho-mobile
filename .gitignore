@@ -1,21 +1,21 @@
-# Arquivos gerados pelo Flutter e pelas IDEs
 .dart_tool/
+.packages
+build/
 .flutter-plugins
 .flutter-plugins-dependencies
-.pub-cache/
-.pub/
-build/
-*.iml
-*.ipr
-*.iws
 .idea/
-.vscode/
-.DS_Store
-
-# Android
+*.iml
 android/.gradle/
 android/local.properties
 android/key.properties
-android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 *.jks
-*.keystore
+
+# Backend local
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.env
+backend/monitora.db
+backend/monitora.db-shm
+backend/monitora.db-wal
+backend/uploads/

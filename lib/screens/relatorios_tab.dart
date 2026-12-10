@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -50,21 +49,24 @@ class _ItemRelatorioState extends State<_ItemRelatorio> {
 
   Relatorio get r => widget.r;
 
-  // Baixa o arquivo e abre o compartilhar do Android. Se não conseguir, manda o link
+  // Baixa o arquivo autenticado pela API e abre o compartilhamento do Android.
   Future<void> _compartilhar() async {
     setState(() => _baixando = true);
     try {
-      final resp = await http.get(Uri.parse(r.url)).timeout(const Duration(seconds: 30));
-      if (resp.statusCode != 200) throw Exception('HTTP ${resp.statusCode}');
-
+      final bytes = await context.read<Repositorio>().api.baixarArquivo(r.url);
       final pasta = await getTemporaryDirectory();
-      final nome = '${r.titulo.replaceAll(RegExp(r'[^\w\- ]'), '').trim()}.${r.formato}';
+      final nomeSeguro = r.titulo.replaceAll(RegExp(r'[^\w\- ]'), '').trim();
+      final nome = '${nomeSeguro.isEmpty ? 'relatorio' : nomeSeguro}.${r.formato}';
       final arquivo = File(p.join(pasta.path, nome));
-      await arquivo.writeAsBytes(resp.bodyBytes);
+      await arquivo.writeAsBytes(bytes, flush: true);
 
       await Share.shareXFiles([XFile(arquivo.path)], subject: r.titulo);
-    } catch (_) {
-      await Share.share('${r.titulo}\n${r.url}', subject: r.titulo);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Não foi possível baixar o relatório: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _baixando = false);
     }
@@ -84,7 +86,7 @@ class _ItemRelatorioState extends State<_ItemRelatorio> {
           const SeloSigiloso(),
         ],
       ]),
-      onTap: () => abrirLink(context, r.url),
+      onTap: _baixando ? null : _compartilhar,
       trailing: _baixando
           ? const SizedBox(
               width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))

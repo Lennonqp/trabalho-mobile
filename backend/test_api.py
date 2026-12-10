@@ -1,0 +1,90 @@
+"""Testes automatizados para execução posterior (não executados nesta revisão)."""
+import os
+import tempfile
+
+from fastapi.testclient import TestClient
+
+_tmp = tempfile.mkdtemp()
+os.environ["MONITORA_DB"] = _tmp + "/test.db"
+os.environ["MONITORA_UPLOADS"] = _tmp + "/uploads"
+from app import app  # noqa: E402
+
+client = TestClient(app)
+
+
+def token(email="tecnico@monitora.com"):
+    response = client.post("/v1/auth/login", json={"email": email, "senha": "123456"})
+    assert response.status_code == 200
+    return response.json()["token"]
+
+
+def valid_record(client_id="client-test-1"):
+    return {
+        "id_cliente": client_id,
+        "projeto_id": "p1",
+        "formulario_id": "f1",
+        "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 90},
+        "latitude": -22.3975,
+        "longitude": -47.5625,
+        "precisao_m": 5,
+        "fotos": [{"url": "https://exemplo.invalid/foto.jpg"}],
+        "versao_base": 0,
+    }
+
+
+def test_health_login_and_project_permissions():
+    assert client.get("/health").json()["status"] == "ok"
+    headers = {"Authorization": f"Bearer {token()}"}
+    assert len(client.get("/v1/projetos", headers=headers).json()) == 2
+    company = {"Authorization": f"Bearer {token('empresa@monitora.com')}"}
+    assert len(client.get("/v1/projetos", headers=company).json()) == 1
+    properties = client.get("/v1/projetos/p2/propriedades", headers=company).json()
+    assert all(p["nivel_acesso"] == "aberto" for p in properties)
+
+
+def test_map_layers_filter_sigilo():
+    company = {"Authorization": f"Bearer {token('empresa@monitora.com')}"}
+    layers = client.get("/v1/projetos/p2/camadas", headers=company).json()
+    assert layers and all(layer["nivel_acesso"] == "aberto" for layer in layers)
+
+
+def test_record_idempotency_and_history():
+    headers = {"Authorization": f"Bearer {token()}"}
+    body = valid_record()
+    first = client.post("/v1/registros", json=body, headers=headers)
+    second = client.post("/v1/registros", json=body, headers=headers)
+    assert first.status_code == 200 and second.status_code == 200
+    assert first.json()["id"] == second.json()["id"]
+    history = client.get(f"/v1/registros/{first.json()['id']}/historico", headers=headers)
+    assert history.status_code == 200 and len(history.json()) == 1
+
+
+def test_company_cannot_collect():
+    headers = {"Authorization": f"Bearer {token('empresa@monitora.com')}"}
+    response = client.post("/v1/registros", json=valid_record("company-blocked"), headers=headers)
+    assert response.status_code == 403
+
+
+def test_conflict_contract_and_file_upload_idempotency():
+    headers = {"Authorization": f"Bearer {token()}"}
+    body = valid_record("client-conflict-1")
+    first = client.post("/v1/registros", json=body, headers=headers).json()
+    updated = {**body, "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 81}, "versao_base": 1}
+    assert client.post("/v1/registros", json=updated, headers=headers).status_code == 200
+    stale = {**body, "respostas": {"data_vistoria": "2026-12-09", "sobrevivencia": 82}, "versao_base": 1}
+    conflict = client.post("/v1/registros", json=stale, headers=headers)
+    assert conflict.status_code == 409 and "servidor" in conflict.json()
+
+    jpeg = b"\xff\xd8\xff\xe0" + b"demo-image-bytes"
+    upload_headers = {**headers, "Idempotency-Key": "foto-idempotente-1"}
+    file1 = client.post("/v1/arquivos", headers=upload_headers, files={"arquivo": ("foto.jpg", jpeg, "image/jpeg")})
+    file2 = client.post("/v1/arquivos", headers=upload_headers, files={"arquivo": ("foto.jpg", jpeg, "image/jpeg")})
+    assert file1.status_code == 200 and file1.json()["url"] == file2.json()["url"]
+
+
+def test_report_downloads_are_real_files():
+    headers = {"Authorization": f"Bearer {token()}"}
+    reports = client.get("/v1/projetos/p1/relatorios", headers=headers).json()
+    assert reports
+    pdf = client.get(reports[0]["url"], headers=headers)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
