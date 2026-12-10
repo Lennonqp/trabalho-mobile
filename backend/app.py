@@ -20,7 +20,7 @@ from xml.sax.saxutils import escape
 
 import jwt
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -36,6 +36,11 @@ if APP_ENV == "production" and (len(SECRET) < 32 or SECRET.startswith("dev-only"
     raise RuntimeError("Defina JWT_SECRET forte (mínimo 32 caracteres) em produção.")
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+# Backup das coletas no Firebase (Firestore). É opcional: só liga se o arquivo da
+# chave existir. Esse arquivo NUNCA pode ir para o GitHub (está no .gitignore).
+FIREBASE_CHAVE = Path(os.getenv("FIREBASE_CHAVE", str(BASE / "firebase-chave.json")))
+_firestore: Any = None
 
 app = FastAPI(
     title="Monitora Campo API",
@@ -96,6 +101,43 @@ ANALYSES = [
     {"id": "an1", "ponto_coleta_id": "pt1", "data_coleta": "2026-08-18", "laboratorio": "Laboratório Ambiental", "resultados": [{"parametro": "pH", "valor": 7.0, "unidade": "", "limite": {"minimo": 6.0, "maximo": 9.0, "fonte": "Referência demonstrativa; validar com responsável técnico"}}, {"parametro": "Turbidez", "valor": 38, "unidade": "UNT", "limite": {"maximo": 100, "fonte": "Referência demonstrativa; validar com responsável técnico"}}]},
     {"id": "an2", "ponto_coleta_id": "pt2", "data_coleta": "2026-08-18", "laboratorio": "Laboratório Ambiental", "resultados": [{"parametro": "pH", "valor": 6.8, "unidade": "", "limite": {"minimo": 6.0, "maximo": 9.0, "fonte": "Referência demonstrativa; validar com responsável técnico"}}, {"parametro": "Turbidez", "valor": 42, "unidade": "UNT", "limite": {"maximo": 100, "fonte": "Referência demonstrativa; validar com responsável técnico"}}]},
 ]
+
+
+def cliente_firebase():
+    """Conecta no Firestore uma vez só. Devolve None se o backup estiver desligado."""
+    global _firestore
+    if _firestore is None:
+        if not FIREBASE_CHAVE.is_file():
+            _firestore = False
+        else:
+            try:
+                import firebase_admin
+                from firebase_admin import credentials, firestore
+                if not firebase_admin._apps:
+                    firebase_admin.initialize_app(credentials.Certificate(str(FIREBASE_CHAVE)))
+                _firestore = firestore.client()
+                print("[backup] Firebase ligado: as coletas serão copiadas para o Firestore.")
+            except Exception as erro:
+                print(f"[backup] Não foi possível ligar o Firebase: {erro}")
+                _firestore = False
+    return _firestore or None
+
+
+def backup_registro(id_cliente: str, registro: dict[str, Any]) -> None:
+    """Copia a coleta para a coleção registros_backup do Firestore.
+
+    Roda em segundo plano depois da resposta. Se o Firebase falhar, a coleta
+    continua salva no SQLite e o app não é afetado.
+    """
+    cliente = cliente_firebase()
+    if not cliente:
+        return
+    try:
+        cliente.collection("registros_backup").document(id_cliente).set(
+            {**registro, "backup_em": now_iso()}
+        )
+    except Exception as erro:
+        print(f"[backup] Falha ao copiar a coleta {id_cliente}: {erro}")
 
 
 @contextmanager
@@ -190,13 +232,15 @@ async def http_error_handler(request: Request, exc: HTTPException):
 def startup() -> None:
     with db():
         pass
+    if not cliente_firebase():
+        print("[backup] Firebase desligado (arquivo firebase-chave.json não encontrado).")
 
 
 @app.get("/health")
 def health():
     with db() as c:
         c.execute("SELECT 1").fetchone()
-    return {"status": "ok", "servico": "monitora-campo-api", "versao": app.version, "timestamp": now_iso()}
+    return {"status": "ok", "servico": "monitora-campo-api", "versao": app.version, "backup_firebase": bool(cliente_firebase()), "timestamp": now_iso()}
 
 
 @app.post("/v1/auth/login")
@@ -406,7 +450,7 @@ def validate_record(body: dict[str, Any], user: dict[str, Any]) -> None:
 
 
 @app.post("/v1/registros")
-def save_record(body: dict[str, Any], user=Depends(current_user)):
+def save_record(body: dict[str, Any], tarefas: BackgroundTasks, user=Depends(current_user)):
     if user["perfil"] == "empresa":
         raise HTTPException(403, "Perfil sem permissão de coleta")
     validate_record(body, user)
@@ -433,6 +477,8 @@ def save_record(body: dict[str, Any], user=Depends(current_user)):
         payload = {**body, "id": record_id, "versao": version, "sincronizado_em": now, "autor": user["nome"]}
         c.execute("INSERT OR REPLACE INTO registros VALUES (?,?,?,?,?,?)", (client_id, record_id, json.dumps(payload, ensure_ascii=False), version, now, user["nome"]))
         c.execute("INSERT INTO historico(registro_id,data,autor,acao,detalhe) VALUES(?,?,?,?,?)", (record_id, now, user["nome"], action, f"Coleta {client_id}"))
+    # só copia para o Firebase depois que a coleta foi salva no SQLite
+    tarefas.add_task(backup_registro, client_id, payload)
     return payload
 
 

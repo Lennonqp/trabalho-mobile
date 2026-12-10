@@ -88,3 +88,32 @@ def test_report_downloads_are_real_files():
     assert reports
     pdf = client.get(reports[0]["url"], headers=headers)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+
+
+def test_backup_firebase_recebe_copia_da_coleta(monkeypatch):
+    import app as modulo
+
+    salvos = {}
+
+    class Documento:
+        def __init__(self, nome):
+            self.nome = nome
+
+        def set(self, dados):
+            salvos[self.nome] = dados
+
+    class Colecao:
+        def document(self, nome):
+            return Documento(nome)
+
+    class ClienteFalso:
+        def collection(self, nome):
+            assert nome == "registros_backup"
+            return Colecao()
+
+    monkeypatch.setattr(modulo, "cliente_firebase", lambda: ClienteFalso())
+    headers = {"Authorization": f"Bearer {token()}"}
+    resposta = client.post("/v1/registros", json=valid_record("client-backup-1"), headers=headers)
+    assert resposta.status_code == 200
+    assert salvos["client-backup-1"]["id"] == resposta.json()["id"]
+    assert "backup_em" in salvos["client-backup-1"]

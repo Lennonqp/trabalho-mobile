@@ -19,3 +19,7 @@ backend/monitora.db
 backend/monitora.db-shm
 backend/monitora.db-wal
 backend/uploads/
+
+# Chave do Firebase: NUNCA pode ir para o GitHub
+backend/firebase-chave.json
+*firebase*adminsdk*.json
