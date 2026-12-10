@@ -17,12 +17,16 @@ import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
 import 'services/conectividade_service.dart';
 import 'services/localizacao_service.dart';
+import 'services/backup_firebase.dart';
 import 'services/sync_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
   Intl.defaultLocale = 'pt_BR';
+
+  // backup na nuvem (se falhar, o app funciona igual)
+  await BackupFirebase.iniciar();
 
   final seguro = ArmazenamentoSeguro();
   final banco = BancoLocal(seguro);

@@ -1,7 +1,7 @@
 name: monitora_campo
 description: App de monitoramento ambiental - projetos Muda e PSA
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.6.0 <4.0.0'
@@ -37,6 +37,10 @@ dependencies:
   url_launcher: ^6.3.0
 
   uuid: ^4.5.1
+
+  # backup das coletas na nuvem
+  firebase_core: any
+  cloud_firestore: any
   intl: any
 
 dev_dependencies:
@@ -46,3 +50,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # fonte junto com o app (para a versão web não depender de baixar)
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

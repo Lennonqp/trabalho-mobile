@@ -8,6 +8,7 @@ import '../core/fotos.dart';
 import '../data/api/plataforma_api.dart';
 import '../data/local/banco_local.dart';
 import '../models/formulario.dart';
+import 'backup_firebase.dart';
 import 'conectividade_service.dart';
 
 // Responsável por enviar a fila de coletas (AM-04).
@@ -26,14 +27,11 @@ class SyncService extends ChangeNotifier {
   Timer? _timer;
 
   bool _sincronizando = false;
-  bool _sessaoExpirada = false;
   bool _ativo = false;
   DateTime? _ultimaSincronizacao;
   String? _ultimoProblema;
   Map<StatusSync, int> _contagem = {};
 
-  // o token venceu: a fila para até a pessoa entrar de novo
-  bool get sessaoExpirada => _sessaoExpirada;
   bool get sincronizando => _sincronizando;
   DateTime? get ultimaSincronizacao => _ultimaSincronizacao;
   String? get ultimoProblema => _ultimoProblema;
@@ -78,7 +76,6 @@ class SyncService extends ChangeNotifier {
     if (_sincronizando || !_ativo || !_conectividade.online) return;
     _sincronizando = true;
     _ultimoProblema = null;
-    _sessaoExpirada = false;
     notifyListeners();
 
     try {
@@ -129,6 +126,8 @@ class SyncService extends ChangeNotifier {
         ..ultimoErro = null
         ..versaoServidor = null;
       await _banco.salvarRegistro(comFotos);
+      // manda uma cópia para o Firebase sem travar a fila
+      unawaited(BackupFirebase.salvar(comFotos));
       return true;
     } on FalhaConflito catch (e) {
       r
@@ -148,7 +147,6 @@ class SyncService extends ChangeNotifier {
       r.status = StatusSync.pendente;
       await _banco.salvarRegistro(r);
       _ultimoProblema = e.mensagem;
-      _sessaoExpirada = true;
       return false;
     } on FalhaApp catch (e) {
       r

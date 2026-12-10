@@ -17,11 +17,7 @@ class PlataformaApiHttp implements PlataformaApi {
   @override
   set token(String? valor) => _token = valor;
 
-  Uri _url(String caminho) {
-    final base = Env.apiUrl.endsWith('/') ? Env.apiUrl.substring(0, Env.apiUrl.length - 1) : Env.apiUrl;
-    final rota = caminho.startsWith('/') ? caminho : '/$caminho';
-    return Uri.parse('$base$rota');
-  }
+  Uri _url(String caminho) => Uri.parse('${Env.apiUrl}$caminho');
 
   Map<String, String> get _cabecalhos => {
         'Content-Type': 'application/json',
@@ -46,13 +42,9 @@ class PlataformaApiHttp implements PlataformaApi {
   @override
   Future<Map<String, dynamic>> post(
       String caminho, Map<String, dynamic> corpo) async {
-    final cabecalhos = Map<String, String>.from(_cabecalhos);
-    if (caminho == '/registros' && corpo['id_cliente'] != null) {
-      cabecalhos['Idempotency-Key'] = corpo['id_cliente'].toString();
-    }
     final resp = await _executar(() => _cliente.post(
           _url(caminho),
-          headers: cabecalhos,
+          headers: _cabecalhos,
           body: jsonEncode(corpo),
         ));
     return Map<String, dynamic>.from(resp ?? {});
@@ -75,41 +67,6 @@ class PlataformaApiHttp implements PlataformaApi {
     return (resp as Map)['url'] as String;
   }
 
-  @override
-  String linkParaNavegador(String url) {
-    final uri = Uri.parse(url);
-    final destino = uri.hasScheme ? uri : _url(url);
-    if (_token == null) return destino.toString();
-    return destino.replace(queryParameters: {...destino.queryParameters, 'token': _token!}).toString();
-  }
-
-  @override
-  Future<List<int>> baixarArquivo(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) throw const FalhaServidor('Endereço de arquivo inválido.');
-    final destino = uri.hasScheme ? uri : _url(url);
-    late http.Response response;
-    try {
-      response = await _cliente.get(destino, headers: {
-        'Accept': '*/*',
-        if (_token != null) 'Authorization': 'Bearer $_token',
-      }).timeout(Env.timeout);
-    } on SocketException {
-      throw const FalhaRede();
-    } on TimeoutException {
-      throw const FalhaRede('A plataforma demorou demais para responder.');
-    } on http.ClientException {
-      throw const FalhaRede();
-    }
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return response.bodyBytes;
-    }
-    if (response.statusCode == 401) throw const FalhaAutenticacao();
-    if (response.statusCode == 403) throw const FalhaPermissao();
-    if (response.statusCode >= 500) throw const FalhaRede('A plataforma está fora do ar.');
-    throw FalhaServidor('Não foi possível baixar o arquivo (HTTP ${response.statusCode}).', codigo: response.statusCode);
-  }
-
   // Trata o timeout e transforma os códigos HTTP nos nossos erros
   Future<dynamic> _executar(Future<http.Response> Function() chamada) async {
     late http.Response resp;
@@ -123,14 +80,7 @@ class PlataformaApiHttp implements PlataformaApi {
       throw const FalhaRede();
     }
 
-    dynamic corpo;
-    if (resp.bodyBytes.isNotEmpty) {
-      try {
-        corpo = jsonDecode(utf8.decode(resp.bodyBytes));
-      } on FormatException {
-        throw FalhaServidor('A API retornou uma resposta inválida.', codigo: resp.statusCode);
-      }
-    }
+    final corpo = resp.body.isEmpty ? null : jsonDecode(utf8.decode(resp.bodyBytes));
 
     switch (resp.statusCode) {
       case >= 200 && < 300:
@@ -140,8 +90,8 @@ class PlataformaApiHttp implements PlataformaApi {
       case 403:
         throw const FalhaPermissao();
       case 409:
-        final detalhe = corpo is Map ? (corpo['servidor'] ?? (corpo['detail'] is Map ? corpo['detail']['servidor'] : null)) : null;
-        throw FalhaConflito(Map<String, dynamic>.from(detalhe ?? {}));
+        throw FalhaConflito(Map<String, dynamic>.from(
+            (corpo is Map ? corpo['servidor'] : null) ?? {}));
       case >= 500:
         throw const FalhaRede('A plataforma está fora do ar no momento.');
       default:

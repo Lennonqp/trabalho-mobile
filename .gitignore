@@ -1,25 +1,25 @@
+# Arquivos gerados pelo Flutter e pelas IDEs
 .dart_tool/
-.packages
-build/
 .flutter-plugins
 .flutter-plugins-dependencies
-.idea/
+.pub-cache/
+.pub/
+build/
 *.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+.DS_Store
+
+# Android
 android/.gradle/
 android/local.properties
 android/key.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 *.jks
+*.keystore
 
-# Backend local
-backend/.venv/
-backend/__pycache__/
-backend/.pytest_cache/
-backend/.env
-backend/monitora.db
-backend/monitora.db-shm
-backend/monitora.db-wal
-backend/uploads/
-
-# Chave do Firebase: NUNCA pode ir para o GitHub
-backend/firebase-chave.json
+# chave de servidor do Firebase (nunca subir)
 *firebase*adminsdk*.json
+firebase-chave.json

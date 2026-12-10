@@ -1,14 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/formatos.dart';
-import '../config/env.dart';
 import '../data/repositorio.dart';
 import '../models/indicadores.dart';
 import '../models/usuario.dart';
@@ -51,30 +50,21 @@ class _ItemRelatorioState extends State<_ItemRelatorio> {
 
   Relatorio get r => widget.r;
 
-  // Baixa o arquivo autenticado pela API e abre o compartilhamento do Android.
+  // Baixa o arquivo e abre o compartilhar do Android. Se não conseguir, manda o link
   Future<void> _compartilhar() async {
-    // no navegador não tem pasta para salvar e compartilhar, então abre o arquivo numa aba
-    if (kIsWeb || Env.usarMock) {
-      final api = context.read<Repositorio>().api;
-      await abrirLink(context, api.linkParaNavegador(r.url));
-      return;
-    }
     setState(() => _baixando = true);
     try {
-      final bytes = await context.read<Repositorio>().api.baixarArquivo(r.url);
+      final resp = await http.get(Uri.parse(r.url)).timeout(const Duration(seconds: 30));
+      if (resp.statusCode != 200) throw Exception('HTTP ${resp.statusCode}');
+
       final pasta = await getTemporaryDirectory();
-      final nomeSeguro = r.titulo.replaceAll(RegExp(r'[^\w\- ]'), '').trim();
-      final nome = '${nomeSeguro.isEmpty ? 'relatorio' : nomeSeguro}.${r.formato}';
+      final nome = '${r.titulo.replaceAll(RegExp(r'[^\w\- ]'), '').trim()}.${r.formato}';
       final arquivo = File(p.join(pasta.path, nome));
-      await arquivo.writeAsBytes(bytes, flush: true);
+      await arquivo.writeAsBytes(resp.bodyBytes);
 
       await Share.shareXFiles([XFile(arquivo.path)], subject: r.titulo);
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Não foi possível baixar o relatório: $e')),
-        );
-      }
+    } catch (_) {
+      await Share.share('${r.titulo}\n${r.url}', subject: r.titulo);
     } finally {
       if (mounted) setState(() => _baixando = false);
     }
@@ -94,7 +84,7 @@ class _ItemRelatorioState extends State<_ItemRelatorio> {
           const SeloSigiloso(),
         ],
       ]),
-      onTap: _baixando ? null : _compartilhar,
+      onTap: () => abrirLink(context, r.url),
       trailing: _baixando
           ? const SizedBox(
               width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))

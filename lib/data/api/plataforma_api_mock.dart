@@ -3,7 +3,7 @@ import 'dart:math';
 import '../../core/erros.dart';
 import 'plataforma_api.dart';
 
-// API demonstrativa opcional para apresentações isoladas sem servidor.
+// API falsa para conseguir testar e apresentar sem o servidor.
 // Usuários (senha 123456): admin@monitora.com, tecnico@monitora.com e empresa@monitora.com
 class PlataformaApiMock implements PlataformaApi {
   PlataformaApiMock({required this.estaOnline});
@@ -406,16 +406,6 @@ class PlataformaApiMock implements PlataformaApi {
 
     throw FalhaServidor('Rota não encontrada: $caminho', codigo: 404);
   }
-
-  @override
-  Future<List<int>> baixarArquivo(String url) async {
-    await _simularRede();
-    return 'Arquivo demonstrativo do modo mock: $url'.codeUnits;
-  }
-
-  // No modo simulado os links já são PDFs públicos de exemplo, então abre direto.
-  @override
-  String linkParaNavegador(String url) => url;
 
   @override
   Future<String> enviarArquivo(List<int> bytes, String idCliente) async {
